@@ -306,6 +306,8 @@
             width: 110px;
         }
 
+        #solveFor { width: 170px; }
+
         input[type="number"]:focus, select:focus {
             border-color: var(--accent);
         }
@@ -377,6 +379,23 @@
             cursor: pointer;
             accent-color: var(--accent);
         }
+
+        .fps-row { display: none; }
+        body.fps-on .fps-row { display: flex; }
+        body.fps-on .dw-row input[type="number"] { opacity: 0.45; }
+
+        .experimental-badge {
+            font-size: 0.7em;
+            font-weight: 600;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 1px 6px;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -392,35 +411,42 @@
         <div class="input-group">
             <label for="oldSpine">Static Spine</label>
             <div class="input-wrapper">
-                <input type="number" id="oldSpine" value="1000" step="10" min="300" oninput="calculate()">
+                <input type="number" id="oldSpine" value="1000" step="10" min="300" oninput="recompute()">
                 <span class="unit"></span>
             </div>
         </div>
         <div class="input-group">
             <label for="oldLength">Shaft Length</label>
             <div class="input-wrapper">
-                <input type="number" id="oldLength" value="25.5" step="0.1" min="20" oninput="calculate()">
+                <input type="number" id="oldLength" value="25.5" step="0.1" min="20" oninput="recompute()">
                 <span class="unit">in</span>
             </div>
         </div>
-        <div class="input-group">
+        <div class="input-group dw-row">
             <label for="oldPoundage">Draw Weight</label>
             <div class="input-wrapper">
-                <input type="number" id="oldPoundage" value="20" step="0.1" min="15" oninput="calculate()">
+                <input type="number" id="oldPoundage" value="20" step="0.1" min="15" oninput="recompute()">
                 <span class="unit">lbs</span>
+            </div>
+        </div>
+        <div class="input-group fps-row" title="Arrow speed may better account for draw length, limb efficiency, and dynamic energy delivery than static draw weight alone.">
+            <label for="oldFps">Baseline Arrow FPS</label>
+            <div class="input-wrapper">
+                <input type="number" id="oldFps" value="170" step="1" min="80" oninput="recompute()">
+                <span class="unit">fps</span>
             </div>
         </div>
         <div class="input-group">
             <label for="oldWeight">Point Weight</label>
             <div class="input-wrapper">
-                <input type="number" id="oldWeight" value="100" step="10" min="50" oninput="calculate()">
+                <input type="number" id="oldWeight" value="100" step="10" min="50" oninput="recompute()">
                 <span class="unit">gr</span>
             </div>
         </div>
         <div class="input-group">
             <label for="oldType">Shaft Profile</label>
             <div class="input-wrapper">
-                <select id="oldType" onchange="calculate()">
+                <select id="oldType" onchange="recompute()">
                     <option value="Parallel">Parallel</option>
                     <option value="Barreled">Barreled</option>
                 </select>
@@ -432,38 +458,57 @@
             Target Setup
             <button class="save-btn" onclick="saveSetup('target')">Save</button>
         </div>
+        <div class="input-group" title="Lock all target fields except this one — it becomes the calculated output.">
+            <label for="solveFor">Solve for</label>
+            <div class="input-wrapper">
+                <select id="solveFor" onchange="onSolveForChange()">
+                    <option value="spine">Spine</option>
+                    <option value="length">Length</option>
+                    <option value="dw">Draw Weight / FPS</option>
+                    <option value="weight">Point Weight</option>
+                </select>
+                <span class="unit"></span>
+            </div>
+        </div>
         <div class="input-group">
             <label for="newSpine">New Static Spine</label>
             <div class="input-wrapper">
-                <input type="number" id="newSpine" value="" step="10" min="300" oninput="reverseCalculate()">
+                <input type="number" id="newSpine" value="" step="10" min="300" oninput="recompute()">
                 <span class="unit"></span>
             </div>
         </div>
         <div class="input-group">
             <label for="newLength">New Shaft Length</label>
             <div class="input-wrapper">
-                <input type="number" id="newLength" value="26.5" step="0.1" min="20" oninput="calculate()">
+                <input type="number" id="newLength" value="26.5" step="0.1" min="20" oninput="recompute()">
                 <span class="unit">in</span>
             </div>
         </div>
-        <div class="input-group">
+        <div class="input-group dw-row">
             <label for="newPoundage">New Draw Weight</label>
             <div class="input-wrapper">
-                <input type="number" id="newPoundage" value="20" step="0.1" min="15" oninput="calculate()">
+                <input type="number" id="newPoundage" value="20" step="0.1" min="15" oninput="recompute()">
                 <span class="unit">lbs</span>
+            </div>
+        </div>
+        <div class="input-group fps-row" title="Arrow speed may better account for draw length, limb efficiency, and dynamic energy delivery than static draw weight alone.">
+            <label for="newFps">Target Arrow FPS</label>
+            <div class="input-wrapper">
+                <input type="number" id="newFps" value="170" step="1" min="80" oninput="recompute()">
+                <span class="unit">fps</span>
             </div>
         </div>
         <div class="input-group">
             <label for="newWeight">New Point Weight</label>
             <div class="input-wrapper">
-                <input type="number" id="newWeight" value="100" step="10" min="50" oninput="calculate()">
+                <input type="number" id="newWeight" value="100" step="10" min="50" oninput="recompute()">
                 <span class="unit">gr</span>
             </div>
         </div>
         <div class="input-group">
             <label for="newType">New Shaft Profile</label>
             <div class="input-wrapper">
-                <select id="newType" onchange="calculate()">
+                <select id="newType" onchange="recompute()">
                     <option value="Parallel">Parallel</option>
                     <option value="Barreled">Barreled</option>
                 </select>
@@ -472,7 +517,7 @@
         </div>
 
         <div class="result-box">
-            <h3>Required Static Spine</h3>
+            <h3 id="resultLabel">Required Static Spine</h3>
             <div class="result-value" id="resultSpine">926</div>
         </div>
 
@@ -483,14 +528,21 @@
         </div>
 
         <div class="section-title">Advanced Settings</div>
+        <div class="checkbox-group" title="Experimental dynamic adjustment mode based on measured arrow speed.">
+            <label for="fpsMode">
+                Use Chronograph / FPS Mode
+                <span class="experimental-badge">Experimental</span>
+            </label>
+            <input type="checkbox" id="fpsMode" onchange="applyFpsModeUI()">
+        </div>
         <div class="checkbox-group">
             <label for="breakoffMode">Breakoff Points</label>
-            <input type="checkbox" id="breakoffMode" checked onchange="calculate()">
+            <input type="checkbox" id="breakoffMode" checked onchange="recompute()">
         </div>
         <div class="input-group">
             <label for="taperMode">Barrel Adjustment Mode</label>
             <div class="input-wrapper">
-                <select id="taperMode" onchange="calculate()">
+                <select id="taperMode" onchange="recompute()">
                     <option value="percentage">Percentage</option>
                     <option value="fixed">Fixed Points</option>
                 </select>
@@ -500,7 +552,7 @@
         <div class="input-group">
             <label for="taperValue">Adjustment Value</label>
             <div class="input-wrapper">
-                <input type="number" id="taperValue" value="14" step="1" min="0" oninput="calculate()">
+                <input type="number" id="taperValue" value="14" step="1" min="0" oninput="recompute()">
                 <span class="unit" id="taperUnit">%</span>
             </div>
         </div>
@@ -595,14 +647,37 @@
             <code>Barreled &rarr; Parallel: spine = spine / (1 - adjustment%)</code>
         </p>
 
-        <h4>5. Reverse Calculation (Target Spine &rarr; Draw Weight)</h4>
+        <h4>5. Chronograph / FPS Mode <span class="experimental-badge">Experimental</span></h4>
+        <p>
+            Optional, opt-in. Static draw weight is an imperfect proxy for the dynamic energy an arrow
+            actually receives &mdash; two archers pulling the same OTF poundage can launch arrows at
+            very different speeds depending on draw length, limb efficiency, string efficiency, arrow
+            mass, and release. Measured launch speed sidesteps that uncertainty for the archer it was
+            measured on.
+        </p>
+        <p>
+            When enabled, the draw-weight ratio in the spine equation is replaced by the squared ratio
+            of measured arrow speeds (kinetic energy scales with v&sup2;):
+        </p>
+        <p>
+            <code>spine = baseline_spine &times; (old_length / new_length)&sup3; &times; (baseline_fps / target_fps)&sup2;</code>
+        </p>
+        <p>
+            Length, point weight, breakoff, and taper adjustments still apply unchanged. This is meant
+            to produce better first approximations &mdash; especially for short-draw archers, youth
+            archers, and setups where charts and real-world tune diverge &mdash; not to replace tuning.
+            It is intentionally naive about arrow mass; identical FPS with very different arrow masses
+            represents very different energies. Treat results as a starting point, not a verdict.
+        </p>
+
+        <h4>6. Reverse Calculation (Target Spine &rarr; Draw Weight)</h4>
         <p>
             When you enter a target spine in the New Static Spine field, the calculator inverts the formula
             to solve for the draw weight that would produce that spine. It undoes each step in reverse order
             &mdash; taper, point weight, then length/poundage &mdash; to arrive at the required draw weight.
         </p>
 
-        <h4>6. Spine-to-Poundage Equivalence Table</h4>
+        <h4>7. Spine-to-Poundage Equivalence Table</h4>
         <p>
             How many pounds of draw weight does 50 spine points represent at each spine value?
             The relationship is non-linear &mdash; 50 spine points are "worth" more lbs at lower (stiffer) spines.
@@ -624,7 +699,7 @@
             <tbody id="spineTableBody"></tbody>
         </table>
 
-        <h4>7. Length-to-Poundage Equivalence Table</h4>
+        <h4>8. Length-to-Poundage Equivalence Table</h4>
         <p>
             How many pounds of draw weight does 1" of shaft length represent?
             Because spine scales with the inverse cube of length, shorter shafts see a larger
@@ -647,7 +722,7 @@
             <tbody id="lengthTableBody"></tbody>
         </table>
 
-        <h4>8. Point Weight-to-Poundage Equivalence Table</h4>
+        <h4>9. Point Weight-to-Poundage Equivalence Table</h4>
         <p>
             How many pounds of draw weight is 10 grains of point weight equivalent to?
             With breakoff points, the insert length effect partially counteracts the mass effect,
@@ -674,11 +749,11 @@
 
     <script>
         const STORAGE_KEY = 'spinecalc_values';
-        const FIELD_IDS = ['oldSpine', 'oldLength', 'oldPoundage', 'oldWeight', 'oldType',
-                           'newSpine', 'newLength', 'newPoundage', 'newWeight', 'newType',
-                           'taperMode', 'taperValue', 'tableDrawWeight', 'lengthTableDrawWeight',
+        const FIELD_IDS = ['oldSpine', 'oldLength', 'oldPoundage', 'oldWeight', 'oldType', 'oldFps',
+                           'newSpine', 'newLength', 'newPoundage', 'newWeight', 'newType', 'newFps',
+                           'taperMode', 'taperValue', 'solveFor', 'tableDrawWeight', 'lengthTableDrawWeight',
                            'pointTableDrawWeight', 'pointTableLength'];
-        const CHECKBOX_IDS = ['breakoffMode'];
+        const CHECKBOX_IDS = ['breakoffMode', 'fpsMode'];
 
         // ~3mm per 10gr segment, estimated from ACE HL breakoff dimensions
         const INSERT_LENGTH_PER_GRAIN = 0.012; // inches per grain
@@ -729,8 +804,53 @@
             return spine;
         }
 
-        // Forward: compute spine from draw weight
-        function calculate() {
+        function isFpsMode() {
+            return document.getElementById('fpsMode').checked;
+        }
+
+        // Experimental: replace the draw-weight ratio with FPS² ratio (KE proxy via v²).
+        // Returns null if FPS mode is on but inputs aren't usable.
+        function energyRatio(oldPoundage, newPoundage) {
+            if (!isFpsMode()) return oldPoundage / newPoundage;
+            const oldFps = parseFloat(document.getElementById('oldFps').value);
+            const newFps = parseFloat(document.getElementById('newFps').value);
+            if (!oldFps || !newFps) return null;
+            return Math.pow(oldFps / newFps, 2);
+        }
+
+        function applyFpsModeUI() {
+            const on = isFpsMode();
+            document.body.classList.toggle('fps-on', on);
+            document.getElementById('oldPoundage').disabled = on;
+            document.getElementById('newPoundage').disabled = on;
+            // onSolveForChange re-evaluates which field is the output (dw vs fps) and calls recompute()
+            onSolveForChange();
+        }
+
+        function solveForKey() {
+            return document.getElementById('solveFor').value;
+        }
+
+        // Effective target: in FPS mode, "dw" really means "fps"
+        function effectiveSolveFor() {
+            const k = solveForKey();
+            return (k === 'dw' && isFpsMode()) ? 'fps' : k;
+        }
+
+        function onSolveForChange() {
+            const eff = effectiveSolveFor();
+            const fieldMap = {
+                spine: 'newSpine', length: 'newLength',
+                dw: 'newPoundage', fps: 'newFps', weight: 'newWeight'
+            };
+            ['newSpine','newLength','newPoundage','newFps','newWeight'].forEach(id => {
+                document.getElementById(id).readOnly = (id === fieldMap[eff]);
+            });
+            recompute();
+        }
+
+        // Unified solver. Branches on the "Solve for" picker. All other target fields are inputs.
+        function recompute() {
             saveValues();
 
             const oldSpine = parseFloat(document.getElementById('oldSpine').value);
@@ -738,98 +858,260 @@
             const oldPoundage = parseFloat(document.getElementById('oldPoundage').value);
             const oldWeight = parseFloat(document.getElementById('oldWeight').value);
             const oldType = document.getElementById('oldType').value;
+            const oldFps = parseFloat(document.getElementById('oldFps').value);
 
-            const newLength = parseFloat(document.getElementById('newLength').value);
-            const newPoundage = parseFloat(document.getElementById('newPoundage').value);
-            const newWeight = parseFloat(document.getElementById('newWeight').value);
+            const newSpineIn = parseFloat(document.getElementById('newSpine').value);
+            const newLengthIn = parseFloat(document.getElementById('newLength').value);
+            const newPoundageIn = parseFloat(document.getElementById('newPoundage').value);
+            const newWeightIn = parseFloat(document.getElementById('newWeight').value);
             const newType = document.getElementById('newType').value;
-
-            const { taperMode, taperValue } = getTaperSettings();
-
-            const breakoff = document.getElementById('breakoffMode').checked;
-
-            if (!oldLength || !oldSpine || !oldWeight || !oldPoundage || !newLength || !newWeight || !newPoundage) {
-                document.getElementById('resultSpine').innerText = "---";
-                return;
-            }
-
-            // In breakoff mode, changing point weight also changes how much carbon is free to flex.
-            // Removing weight shortens the insert, exposing more shaft → effectively longer flex length.
-            const weightDiff = newWeight - oldWeight;
-            let effectiveNewLength = newLength;
-            if (breakoff) {
-                effectiveNewLength = newLength - weightDiff * INSERT_LENGTH_PER_GRAIN;
-            }
-
-            // 1. Length & Poundage (beam deflection ∝ L³)
-            let calculatedSpine = oldSpine * Math.pow((oldLength / effectiveNewLength), 3) * (oldPoundage / newPoundage);
-
-            // 2. Point Weight (mass effect on dynamic spine)
-            calculatedSpine = calculatedSpine - weightDiff * (calculatedSpine / 500.0);
-
-            // 3. Taper
-            calculatedSpine = applyTaper(calculatedSpine, oldType, newType, taperMode, taperValue);
-
-            if (calculatedSpine > 0) {
-                document.getElementById('resultSpine').innerText = Math.round(calculatedSpine);
-                document.getElementById('newSpine').value = Math.round(calculatedSpine);
-            } else {
-                document.getElementById('resultSpine').innerText = "Error";
-                document.getElementById('newSpine').value = "";
-            }
-        }
-
-        // Reverse: compute draw weight from target spine
-        function reverseCalculate() {
-            saveValues();
-
-            const oldSpine = parseFloat(document.getElementById('oldSpine').value);
-            const oldLength = parseFloat(document.getElementById('oldLength').value);
-            const oldPoundage = parseFloat(document.getElementById('oldPoundage').value);
-            const oldWeight = parseFloat(document.getElementById('oldWeight').value);
-            const oldType = document.getElementById('oldType').value;
-
-            const targetSpine = parseFloat(document.getElementById('newSpine').value);
-            const newLength = parseFloat(document.getElementById('newLength').value);
-            const newWeight = parseFloat(document.getElementById('newWeight').value);
-            const newType = document.getElementById('newType').value;
+            const newFpsIn = parseFloat(document.getElementById('newFps').value);
 
             const { taperMode, taperValue } = getTaperSettings();
             const breakoff = document.getElementById('breakoffMode').checked;
+            const fpsMode = isFpsMode();
+            const eff = effectiveSolveFor();
+            const c = INSERT_LENGTH_PER_GRAIN;
 
-            if (!oldLength || !oldSpine || !oldWeight || !oldPoundage || !newLength || !newWeight || !targetSpine) {
-                document.getElementById('resultSpine').innerText = "---";
+            const eRatioFromInputs = () => {
+                if (fpsMode) {
+                    if (!oldFps || !newFpsIn) return null;
+                    return Math.pow(oldFps / newFpsIn, 2);
+                }
+                if (!oldPoundage || !newPoundageIn) return null;
+                return oldPoundage / newPoundageIn;
+            };
+
+            const setResult = (label, value, unit, fieldId, decimals = 0) => {
+                document.getElementById('resultLabel').innerText = label;
+                if (!isFinite(value) || value <= 0) {
+                    document.getElementById('resultSpine').innerText = 'Error';
+                    return;
+                }
+                const m = Math.pow(10, decimals);
+                const rounded = Math.round(value * m) / m;
+                document.getElementById('resultSpine').innerText = rounded + (unit || '');
+                if (fieldId) document.getElementById(fieldId).value = rounded;
+            };
+
+            const fail = (label) => {
+                document.getElementById('resultLabel').innerText = label;
+                document.getElementById('resultSpine').innerText = '---';
+            };
+
+            // --- Forward: solve for spine ---
+            if (eff === 'spine') {
+                if (!oldSpine || !oldLength || !oldWeight || !newLengthIn || !newWeightIn) return fail('Required Static Spine');
+                const eR = eRatioFromInputs();
+                if (eR === null) return fail('Required Static Spine');
+                const wd = newWeightIn - oldWeight;
+                const effL = breakoff ? newLengthIn - wd * c : newLengthIn;
+                let s = oldSpine * Math.pow(oldLength / effL, 3) * eR * (1 - wd / 500);
+                s = applyTaper(s, oldType, newType, taperMode, taperValue);
+                setResult('Required Static Spine', s, '', 'newSpine');
                 return;
             }
 
-            // Effective flex length accounts for breakoff insert length change
-            const weightDiff = newWeight - oldWeight;
-            let effectiveNewLength = newLength;
-            if (breakoff) {
-                effectiveNewLength = newLength - weightDiff * INSERT_LENGTH_PER_GRAIN;
+            // All other targets need newSpineIn as input
+            if (!newSpineIn || !oldSpine || !oldLength || !oldWeight) return fail('Result');
+            const preTaper = undoTaper(newSpineIn, oldType, newType, taperMode, taperValue);
+
+            if (eff === 'length') {
+                if (!newWeightIn) return fail('Required Shaft Length');
+                const eR = eRatioFromInputs();
+                if (eR === null) return fail('Required Shaft Length');
+                const wd = newWeightIn - oldWeight;
+                const pf = 1 - wd / 500;
+                if (!pf) return fail('Required Shaft Length');
+                // preTaper = oldSpine × (oldL/effL)³ × eR × pf  →  (oldL/effL)³ = preTaper / (oldSpine × eR × pf)
+                const cubeTerm = preTaper / (oldSpine * eR * pf);
+                if (cubeTerm <= 0) return fail('Required Shaft Length');
+                const effL = oldLength / Math.cbrt(cubeTerm);
+                const newL = breakoff ? effL + wd * c : effL;
+                setResult('Required Shaft Length', newL, '"', 'newLength', 2);
+                return;
             }
 
-            // Undo taper to get the spine before taper was applied
-            let preTaper = undoTaper(targetSpine, oldType, newType, taperMode, taperValue);
+            if (eff === 'dw') {
+                if (!newLengthIn || !newWeightIn || !oldPoundage) return fail('Required Draw Weight');
+                const wd = newWeightIn - oldWeight;
+                const effL = breakoff ? newLengthIn - wd * c : newLengthIn;
+                const pf = 1 - wd / 500;
+                if (!pf) return fail('Required Draw Weight');
+                const lf = Math.pow(oldLength / effL, 3);
+                // preTaper = oldSpine × lf × (oldP/newP) × pf  →  newP = oldP × oldSpine × lf × pf / preTaper
+                const newP = oldPoundage * oldSpine * lf * pf / preTaper;
+                setResult('Required Draw Weight', newP, ' lbs', 'newPoundage', 1);
+                return;
+            }
 
-            // Undo point weight: preTaper = s1 * (1 - weightDiff/500)
-            const pointFactor = 1 - weightDiff / 500.0;
-            if (!pointFactor) { document.getElementById('resultSpine').innerText = "Error"; return; }
-            let s1 = preTaper / pointFactor;
+            if (eff === 'fps') {
+                if (!newLengthIn || !newWeightIn || !oldFps) return fail('Required Arrow FPS');
+                const wd = newWeightIn - oldWeight;
+                const effL = breakoff ? newLengthIn - wd * c : newLengthIn;
+                const pf = 1 - wd / 500;
+                if (!pf) return fail('Required Arrow FPS');
+                const lf = Math.pow(oldLength / effL, 3);
+                // preTaper = oldSpine × lf × (oldFps/newFps)² × pf  →  (oldFps/newFps)² = preTaper / (oldSpine × lf × pf)
+                const eR = preTaper / (oldSpine * lf * pf);
+                if (eR <= 0) return fail('Required Arrow FPS');
+                const newFps = oldFps / Math.sqrt(eR);
+                setResult('Required Arrow FPS', newFps, ' fps', 'newFps', 1);
+                return;
+            }
 
-            // s1 = oldSpine * (oldLength/effectiveNewLength)^3 * (oldPoundage/newPoundage)
-            // Solve for newPoundage:
-            const lengthFactor = Math.pow(oldLength / effectiveNewLength, 3);
-            if (!s1) { document.getElementById('resultSpine').innerText = "Error"; return; }
-            const newPoundage = oldSpine * lengthFactor * oldPoundage / s1;
-
-            if (newPoundage > 0) {
-                document.getElementById('newPoundage').value = Math.round(newPoundage * 10) / 10;
-                document.getElementById('resultSpine').innerText = Math.round(targetSpine);
-            } else {
-                document.getElementById('resultSpine').innerText = "Error";
+            if (eff === 'weight') {
+                if (!newLengthIn) return fail('Required Point Weight');
+                const eR = eRatioFromInputs();
+                if (eR === null) return fail('Required Point Weight');
+                const K = oldSpine * eR;
+                let wdOut;
+                if (!breakoff) {
+                    // preTaper = K × (oldL/newL)³ × (1 - wd/500)  →  wd = 500 × (1 - preTaper / (K × lf))
+                    const lf = Math.pow(oldLength / newLengthIn, 3);
+                    wdOut = 500 * (1 - preTaper / (K * lf));
+                } else {
+                    // Nonlinear: effL = newL - wd*c. Bisect.
+                    const f = (wd) => {
+                        const eL = newLengthIn - wd * c;
+                        if (eL <= 0) return NaN;
+                        return K * Math.pow(oldLength / eL, 3) * (1 - wd / 500) - preTaper;
+                    };
+                    let lo = -250, hi = 250;
+                    let flo = f(lo), fhi = f(hi);
+                    if (!isFinite(flo) || !isFinite(fhi) || Math.sign(flo) === Math.sign(fhi)) {
+                        return fail('Required Point Weight');
+                    }
+                    for (let i = 0; i < 60; i++) {
+                        const mid = (lo + hi) / 2;
+                        const fm = f(mid);
+                        if (!isFinite(fm)) return fail('Required Point Weight');
+                        if (Math.sign(fm) === Math.sign(flo)) { lo = mid; flo = fm; } else { hi = mid; fhi = fm; }
+                    }
+                    wdOut = (lo + hi) / 2;
+                }
+                const newW = oldWeight + wdOut;
+                setResult('Required Point Weight', newW, ' gr', 'newWeight', 0);
+                return;
             }
         }
+
+        // Console-callable self-tests. Snapshots & restores all inputs.
+        // Open the page, open DevTools, run: runSelfTests()
+        function runSelfTests() {
+            const passes = [], fails = [];
+            const approx = (a, b, tol) => Math.abs(a - b) <= tol;
+            const ids = ['oldSpine','oldLength','oldPoundage','oldWeight','oldType','oldFps',
+                         'newSpine','newLength','newPoundage','newWeight','newType','newFps',
+                         'fpsMode','breakoffMode','solveFor','taperMode','taperValue'];
+            const snap = () => {
+                const s = {};
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    s[id] = (el.type === 'checkbox') ? el.checked : el.value;
+                });
+                return s;
+            };
+            const restore = (s) => {
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el.type === 'checkbox') el.checked = s[id]; else el.value = s[id];
+                });
+                applyFpsModeUI();
+            };
+            const set = (id, v) => {
+                const el = document.getElementById(id);
+                if (el.type === 'checkbox') el.checked = v; else el.value = v;
+            };
+            const num = id => parseFloat(document.getElementById(id).value);
+
+            const original = snap();
+            try {
+                // Reset to a clean baseline
+                set('fpsMode', false); set('breakoffMode', true);
+                set('oldType','Parallel'); set('newType','Parallel');
+                set('taperMode','percentage'); set('taperValue','14');
+                set('oldSpine', 800); set('oldLength', 27); set('oldPoundage', 30); set('oldWeight', 100);
+                set('newLength', 27); set('newPoundage', 30); set('newWeight', 100);
+                set('solveFor','spine'); applyFpsModeUI();
+
+                // 1. Identity — no params change → result spine equals baseline spine
+                recompute();
+                approx(num('newSpine'), 800, 0.5) ? passes.push('identity: equal in/out → spine = baseline') : fails.push(`identity: ${num('newSpine')} != 800`);
+
+                // 2. Length cube — equation is (oldL/newL)³. Doubling new length → spine ratio drops to 1/8 (we need a stiffer, smaller-number shaft to behave equivalently at the longer length).
+                set('newLength', 54); recompute();
+                approx(num('newSpine'), 100, 0.5) ? passes.push('length cube: 2× length → spine / 8') : fails.push(`length cube: ${num('newSpine')} != 100`);
+                set('newLength', 27);
+
+                // 3. Draw weight linear — half DW → 2× spine number
+                set('newPoundage', 15); recompute();
+                approx(num('newSpine'), 1600, 1) ? passes.push('DW linear: half DW → 2× spine') : fails.push(`DW linear: ${num('newSpine')} != 1600`);
+                set('newPoundage', 30);
+
+                // 4. Round-trip: spine → DW → spine (non-breakoff to avoid coupling)
+                set('breakoffMode', false);
+                set('newLength', 28); set('newWeight', 110); set('newPoundage', 25); recompute();
+                const rtSpine = num('newSpine');
+                set('solveFor','dw'); onSolveForChange();
+                set('newSpine', rtSpine); recompute();
+                approx(num('newPoundage'), 25, 0.2) ? passes.push('round-trip: spine ↔ draw weight') : fails.push(`round-trip DW: ${num('newPoundage')} != 25`);
+                set('solveFor','spine'); onSolveForChange();
+                set('breakoffMode', true);
+
+                // 5. Round-trip: spine → length → spine
+                set('newLength', 28); set('newWeight', 110); set('newPoundage', 25); recompute();
+                const rtSpine2 = num('newSpine');
+                set('solveFor','length'); onSolveForChange();
+                set('newSpine', rtSpine2); recompute();
+                approx(num('newLength'), 28, 0.05) ? passes.push('round-trip: spine ↔ length') : fails.push(`round-trip length: ${num('newLength')} != 28`);
+                set('solveFor','spine'); onSolveForChange();
+
+                // 6. Round-trip: spine → point weight → spine (with breakoff coupling)
+                set('newWeight', 90); recompute();
+                const rtSpine3 = num('newSpine');
+                set('solveFor','weight'); onSolveForChange();
+                set('newSpine', rtSpine3); recompute();
+                approx(num('newWeight'), 90, 1) ? passes.push('round-trip: spine ↔ point weight (breakoff)') : fails.push(`round-trip weight: ${num('newWeight')} != 90`);
+                set('solveFor','spine'); onSolveForChange();
+
+                // 7. FPS² equals DW ratio when set up equivalently.
+                // DW path: oldP=30, newP=20 → ratio 1.5
+                set('newWeight', 100); set('newLength', 27); set('newPoundage', 20); recompute();
+                const dwSpine = num('newSpine');
+                set('fpsMode', true); applyFpsModeUI();
+                set('oldFps', 100 * Math.sqrt(1.5)); set('newFps', 100); recompute();
+                const fpsSpine = num('newSpine');
+                approx(dwSpine, fpsSpine, 1) ? passes.push('FPS²/DW equivalence: matched ratios → same spine') : fails.push(`FPS/DW: dw=${dwSpine}, fps=${fpsSpine}`);
+
+                // 8. FPS-mode round-trip: spine → FPS → spine
+                set('newFps', 180); recompute();
+                const fpsRT = num('newSpine');
+                set('solveFor','dw'); onSolveForChange(); // dw redirects to fps in FPS mode
+                set('newSpine', fpsRT); recompute();
+                approx(num('newFps'), 180, 1) ? passes.push('FPS-mode round-trip: spine ↔ FPS') : fails.push(`FPS round-trip: ${num('newFps')} != 180`);
+
+                // 9. Taper undo. Parallel→Barreled with 14% → result × (1-0.14) = result × 0.86 vs Parallel→Parallel.
+                set('fpsMode', false); applyFpsModeUI();
+                set('solveFor','spine'); onSolveForChange();
+                set('oldType','Parallel'); set('newType','Parallel');
+                set('newLength', 27); set('newPoundage', 30); set('newWeight', 100);
+                recompute();
+                const noTaperSpine = num('newSpine');
+                set('newType','Barreled'); recompute();
+                approx(num('newSpine'), noTaperSpine * 0.86, 1) ? passes.push('taper: Parallel→Barreled 14% applied') : fails.push(`taper: ${num('newSpine')} != ${noTaperSpine * 0.86}`);
+            } finally {
+                restore(original);
+            }
+
+            console.group('SpineCalc self-tests');
+            passes.forEach(p => console.log('PASS', p));
+            fails.forEach(f => console.error('FAIL', f));
+            console.log(`${passes.length}/${passes.length + fails.length} passed`);
+            console.groupEnd();
+            return { passed: passes.length, failed: fails.length, fails };
+        }
+        window.runSelfTests = runSelfTests;
 
         // --- Saved Setups ---
         const SETUPS_KEY = 'spinecalc_setups';
@@ -853,12 +1135,14 @@
                 setup.poundage = document.getElementById('oldPoundage').value;
                 setup.weight = document.getElementById('oldWeight').value;
                 setup.profile = document.getElementById('oldType').value;
+                setup.fps = document.getElementById('oldFps').value;
             } else {
                 setup.spine = document.getElementById('newSpine').value;
                 setup.length = document.getElementById('newLength').value;
                 setup.poundage = document.getElementById('newPoundage').value;
                 setup.weight = document.getElementById('newWeight').value;
                 setup.profile = document.getElementById('newType').value;
+                setup.fps = document.getElementById('newFps').value;
             }
 
             const setups = getSetups();
@@ -883,7 +1167,8 @@
             document.getElementById(prefix + 'Poundage').value = setup.poundage;
             document.getElementById(prefix + 'Weight').value = setup.weight;
             document.getElementById(prefix + 'Type').value = setup.profile;
-            calculate();
+            if (setup.fps) document.getElementById(prefix + 'Fps').value = setup.fps;
+            recompute();
         }
 
         function renderSetups() {
@@ -903,7 +1188,7 @@
                         <span class="saved-item-type ${s.type}">${s.type}</span>
                     </div>
                     <div class="saved-item-details">
-                        Spine ${s.spine} &middot; ${s.length}" &middot; ${s.poundage} lbs &middot; ${s.weight} gr &middot; ${s.profile}
+                        Spine ${s.spine} &middot; ${s.length}" &middot; ${s.poundage} lbs${s.fps ? ' &middot; ' + s.fps + ' fps' : ''} &middot; ${s.weight} gr &middot; ${s.profile}
                     </div>
                     <div class="saved-item-actions">
                         <button class="btn-load" onclick="loadSetup(${s.id}, 'baseline')">Load Baseline</button>
@@ -961,7 +1246,7 @@
         // Restore saved values then calculate on load
         window.onload = function() {
             restoreValues();
-            calculate();
+            applyFpsModeUI(); // also runs calculate()
             renderSetups();
             renderSpineTable();
             renderLengthTable();
